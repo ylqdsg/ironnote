@@ -1,19 +1,37 @@
-const CACHE_NAME = 'ironnote-shell-v2';
-const APP_SHELL = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/icon.svg',
-  '/icon-192.png',
-  '/icon-512.png',
-  '/apple-touch-icon.png',
-];
+const CACHE_NAME = '__CACHE_NAME__';
+const PRECACHE_URLS = __PRECACHE_URLS__;
+
+async function putCleanResponse(cache, key, response) {
+  if (!response || !response.ok) return;
+  if (response.redirected) {
+    const body = await response.blob();
+    const clean = new Response(body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers: response.headers,
+    });
+    await cache.put(key, clean);
+  } else {
+    await cache.put(key, response.clone());
+  }
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
+      .then(async (cache) => {
+        await Promise.all(
+          PRECACHE_URLS.map(async (url) => {
+            try {
+              const res = await fetch(url, { cache: 'reload' });
+              await putCleanResponse(cache, url, res);
+            } catch {
+              // Skip individual transient errors
+            }
+          }),
+        );
+      })
       .then(() => self.skipWaiting()),
   );
 });
@@ -41,17 +59,18 @@ self.addEventListener('fetch', (event) => {
     url.origin === 'https://fonts.googleapis.com' ||
     url.origin === 'https://fonts.gstatic.com';
 
+  // App shell navigation: cache-first fallback so airplane mode & flaky gym Wi-Fi open instantly
   if (request.mode === 'navigate' && isSameOrigin) {
     event.respondWith(
       fetch(request)
-        .then((response) => {
+        .then(async (response) => {
           if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy));
+            const cache = await caches.open(CACHE_NAME);
+            await putCleanResponse(cache, '/', response);
           }
           return response;
         })
-        .catch(() => caches.match('/index.html').then((cached) => cached || caches.match('/'))),
+        .catch(() => caches.match('/', { ignoreSearch: true })),
     );
     return;
   }
@@ -62,10 +81,10 @@ self.addEventListener('fetch', (event) => {
     caches.match(request).then((cached) => {
       if (cached) return cached;
       return fetch(request)
-        .then((response) => {
+        .then(async (response) => {
           if (response.ok || response.type === 'opaque') {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put(request, response.clone());
           }
           return response;
         })
