@@ -2,6 +2,7 @@
   "name": "IronNote - Minimalist Lifting Tracker",
   "short_name": "IronNote",
   "description": "Zero-friction, dark-mode, local-first weightlifting log.",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
