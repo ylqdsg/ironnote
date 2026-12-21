@@ -220,7 +220,7 @@ export function App() {
           <span>{t.footerTrust}</span>
           <span className="text-zinc-700" aria-hidden="true">·</span>
           <a
-            href="mailto:your@email.com?subject=IronNote%20Feedback"
+            href="mailto:1263712003@qq.com?subject=IronNote%20Feedback"
             className="underline decoration-white/15 underline-offset-2 transition-colors hover:text-[#a1a1aa] hover:decoration-white/30"
           >
             {t.footerFeedback}
