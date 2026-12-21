@@ -59,18 +59,32 @@ self.addEventListener('fetch', (event) => {
     url.origin === 'https://fonts.googleapis.com' ||
     url.origin === 'https://fonts.gstatic.com';
 
-  // App shell navigation: cache-first fallback so airplane mode & flaky gym Wi-Fi open instantly
+  // App shell navigation: quick network-first with instant cache fallback (airplane mode & flaky gym Wi-Fi)
   if (request.mode === 'navigate' && isSameOrigin) {
     event.respondWith(
-      fetch(request)
-        .then(async (response) => {
-          if (response.ok) {
-            const cache = await caches.open(CACHE_NAME);
+      (async () => {
+        const cache = await caches.open(CACHE_NAME);
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 2500);
+        try {
+          const response = await fetch(request, { signal: controller.signal });
+          clearTimeout(timer);
+          if (response && response.ok) {
             await putCleanResponse(cache, '/', response);
           }
           return response;
-        })
-        .catch(() => caches.match('/', { ignoreSearch: true })),
+        } catch {
+          clearTimeout(timer);
+          const cached =
+            (await cache.match('/', { ignoreSearch: true })) ||
+            (await caches.match('/', { ignoreSearch: true }));
+          if (cached) return cached;
+          return new Response('Offline — please reconnect once to cache IronNote.', {
+            status: 503,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+          });
+        }
+      })(),
     );
     return;
   }

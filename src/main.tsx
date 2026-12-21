@@ -10,9 +10,7 @@ createRoot(document.getElementById('root')!).render(
 );
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {
-      // Fail silently if service worker registration is blocked
-    });
+  navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {
+    // Fail silently if service worker registration is blocked
   });
 }
