@@ -33,15 +33,16 @@ function ironnotePrecachePlugin(): Plugin {
         ...assetUrls,
       ];
 
+      const swTemplate = fs.readFileSync(swPath, 'utf8');
       const hash = crypto
         .createHash('sha256')
         .update(precacheUrls.join('|'))
         .update(fs.readFileSync(path.join(distDir, 'index.html')))
+        .update(swTemplate)
         .digest('hex')
         .slice(0, 10);
 
-      const content = fs
-        .readFileSync(swPath, 'utf8')
+      const content = swTemplate
         .replace('__CACHE_NAME__', `ironnote-${hash}`)
         .replace('__PRECACHE_URLS__', JSON.stringify(precacheUrls, null, 2));
 
