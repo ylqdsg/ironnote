@@ -37,8 +37,15 @@ export function Header({
   };
 
   return (
-    <header className="sticky top-0 z-20 border-b border-white/[0.08] bg-[#09090b]/85 backdrop-blur-md">
-      <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-5 sm:py-3">
+    <header
+      className="sticky top-0 z-20 border-b border-white/[0.08] bg-[#09090b]/85 backdrop-blur-md"
+      style={{
+        paddingTop: 'env(safe-area-inset-top, 0px)',
+        paddingLeft: 'env(safe-area-inset-left, 0px)',
+        paddingRight: 'env(safe-area-inset-right, 0px)',
+      }}
+    >
+      <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-2 px-3 pb-2.5 pt-4 sm:px-5 sm:py-3">
         <div className="flex items-center gap-2.5">
           <div
             className="flex h-7 w-7 items-center justify-center rounded-md border border-white/10 bg-[#18181b] font-mono text-xs font-semibold tracking-tight text-[#f4f4f5]"

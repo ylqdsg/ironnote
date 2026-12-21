@@ -187,7 +187,10 @@ export function App() {
         onImportJsonFile={handleImportJsonFile}
       />
 
-      <main className="mx-auto max-w-2xl space-y-4 px-4 pb-20 pt-4 sm:space-y-6 sm:px-5 sm:pt-7">
+      <main
+        className="mx-auto max-w-2xl space-y-4 px-4 pt-5 sm:space-y-6 sm:px-5 sm:pt-7"
+        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 5rem)' }}
+      >
         <RestTimer t={t} />
 
         <WorkoutEditor
